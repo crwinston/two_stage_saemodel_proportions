@@ -13,8 +13,8 @@ data {
 	int<lower=0> M;										// total number of areas
 	vector[M] logNi; 									// log population size in each area
 	int<lower=0> m_s;									// number of stable areas: m_s < m
-	int id_s[m_s];										// indexes for the stable areas
-	int id_us_miss[M-m_s];								// indexes for unstable and missing  
+	array[m_s] int id_s;										// indexes for the stable areas
+	array[M-m_s] int id_us_miss;								// indexes for unstable and missing
 
 	int<lower=0> q_a;           						// number of parameters
 	matrix[M, q_a] z_a; 								// covariates
@@ -106,7 +106,7 @@ model{
 		}
 }
 generated quantities{
-	real log_lik[m];
+	array[m] real log_lik;
 	vector[q_a] lambda_a = R_ast_inverse * l_a;
 	for(i in 1:m)
 		log_lik[i] = beta_lpdf( mu_d_o[i] | alpha[i], phi[i] - alpha[i] );

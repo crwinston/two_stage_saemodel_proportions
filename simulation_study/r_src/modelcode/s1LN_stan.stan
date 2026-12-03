@@ -7,13 +7,13 @@ data {
 	int<lower=0> q_u; 						// number of parameters
 	matrix[n, q_u] x_u; 					// covariates
 	
-	int area_loc_id[m]; 					// id for when we change to a new area
-	int area_loc_size[m]; 	    			// number of sampled individuals for each area
+	array[m] int area_loc_id; 					// id for when we change to a new area
+	array[m] int area_loc_size; 	    			// number of sampled individuals for each area
 	
-	int y[n];       						// outcome - int
+	array[n] int y;       						// outcome - int
 	vector[n] y2;       					// outcome - real
 	vector[n] w_tilde;						// full sample scaled weights
-	int ps_area[n];							// area indicators
+	array[n] int ps_area;							// area indicators
 	vector[n] w;							// sample weights
 	vector[n] w_ss2;						// area sample scaled weights squared
 	vector[m] sum_w;						// sum of sample weights per area
@@ -61,7 +61,7 @@ generated quantities{
 		vector<lower=0>[m] var_mu_pd; 					// sampling variance
 		vector[M] mu_pd; 								// Pseudo-direct estimate 
 		vector[m] theta_pd; 								// Pseudo-direct estimate -> empirical logit
-		real log_lik[n];								// LogLikelihood 
+		array[n] real log_lik;								// LogLikelihood
 		real SR;										// smoothing ratio (SR)
 		
 	// DEFINITIONS		
@@ -110,7 +110,7 @@ generated quantities{
 				gamma_pd[j] = var_mu_pd[j] / ( mu_pd[j]^2 * ( 1 - mu_pd[j] )^2 );
 				
 				// get top of smoothing ratio (SR)
-				top_SR_per_area[j] = fabs( bias_D[j] );
+				top_SR_per_area[j] = abs( bias_D[j] );
 			}
 			SR = sum( top_SR_per_area ) / bot_SR;
 			

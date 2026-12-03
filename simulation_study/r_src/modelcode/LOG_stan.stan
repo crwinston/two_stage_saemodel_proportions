@@ -8,13 +8,13 @@ data {
 	matrix[n, q_u] x_u; 					// covariates
 	matrix[N, q_u] x_u_census;				// covariates for census
 	
-	int area_loc_id[M]; 					// id for when we change to a new area
-	int area_loc_size[M]; 	    			// number of sampled individuals for each area
+	array[M] int area_loc_id; 					// id for when we change to a new area
+	array[M] int area_loc_size; 	    			// number of sampled individuals for each area
 	
-	int y[n];       						// outcome
+	array[n] int y;       						// outcome
 	vector[n] w_tilde;
-	int ps_area[n];							// area indicators
-	int ps_area_census[N];					// area indicators for census
+	array[n] int ps_area;							// area indicators
+	array[N] int ps_area_census;					// area indicators for census
 }
 parameters {
 	// LOGISTIC MODEL
@@ -43,7 +43,7 @@ model{
 generated quantities{
 	// DECLARACTIONS
 		vector[M] mu; 		// area proportions						
-		real log_lik[n];	// LogLikelihood 
+		array[n] real log_lik;	// LogLikelihood
 		
 	// DEFINITIONS		
 	{ // local scope 

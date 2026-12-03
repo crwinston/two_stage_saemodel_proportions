@@ -3,8 +3,8 @@ data {
 	int<lower=0> M; 									// total number of areas
 	int<lower=0> m_s;									// number of stable areas: m_s < m
 	int<lower=0, upper=1> anyunstable;
-	int id_s[m_s];										// indexes for the stable areas
-	int<lower=0> id_us[anyunstable ? m-m_s : 0];		// indexes for unstable 
+	array[m_s] int id_s;										// indexes for the stable areas
+	array[anyunstable ? m-m_s : 0] int<lower=0> id_us;		// indexes for unstable
 	//int<lower=0> id_us[m-m_s];						// indexes for unstable 
 
 	
@@ -67,7 +67,7 @@ model{
 		}
 }
 generated quantities{
-	real log_lik[m];
+	array[m] real log_lik;
 	vector[q_a] lambda_a = R_ast_inverse * l_a;						// get correct regression coefficients
 	// LARGE VALUES MEANS MORE OF THE DIRECT ESTIMATOR
 	vector[m] comp_est_weight = sigma_v^2 ./ ( square(sqrt_gamma) + sigma_v^2 ); 	// composite estimator weight

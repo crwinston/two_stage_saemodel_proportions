@@ -12,8 +12,8 @@ nu_reps <- 10
 sim_grid <- data.frame(scenario = c("1I","2I", "3I", "4I", "5I", "6I"),
                        seed = c(45, 45, 47, 47, 48, 48),
                        inform = rep(1, 6),
-                       alpha_survey = c(0.8, 1.5, 0.8, 1.5, 0.8, 1.5), 	# was normally 1.5
-                       alpha_nonsurvey = rep(1, 6), 						# was normally 1.5
+                       alpha_survey = c(0.8, 1.5, 0.8, 1.5, 0.8, 1.5), # was 1.5
+                       alpha_nonsurvey = rep(1, 6), # was normally 1.5
                        gamma = c(0.05, 0.05, 0.01, 0.01, 0.01, 0.01),
                        m = rep(60, 6),
                        TP_lower = c(0.35, 0.35, 0.1, 0.1, 0.6, 0.6),
@@ -23,41 +23,30 @@ sim_grid <- data.frame(scenario = c("1I","2I", "3I", "4I", "5I", "6I"),
 main_list <- list()
 
 ## LOOP - over scenarios #### --------------------------------------------------
-for(scen in c("1I","2I", "3I", "4I", "5I", "6I")){
-  
-message("Starting ", scen)
+for (scen in c("1I","2I", "3I", "4I", "5I", "6I")){
+  message("Starting ", scen)
 
-# select QaS
-QaS <- which(sim_grid$scenario == scen)
+  # select QaS
+  QaS <- which(sim_grid$scenario == scen)
 
-# generate census
-main_list[[scen]]$GC <- generateCENSUS(sim_grid, QaS)
+  # generate census
+  main_list[[scen]]$GC <- generateCENSUS(sim_grid, QaS)
 
-## LOOP - over repetitions #### ------------------------------------------------
+  ## LOOP - over repetitions #### ----------------------------------------------
 
   pb <- txtProgressBar(min = 0, max = nu_reps, style = 3)
-  for(i in 1:nu_reps){
-    
-    main_list[[scen]]$ss_list[[i]] <- takeSAMPLE(main_list[[scen]]$GC, pert = 0.001)
+  for (i in 1:nu_reps){
+    main_list[[scen]]$ss_list[[i]] <- (
+      takeSAMPLE(main_list[[scen]]$GC, pert = 0.001)
+    )
     setTxtProgressBar(pb, i)
-    
   }
   close(pb)
   message(paste0("---- Saving survey's"))
-  saveRDS(main_list[[scen]]$ss_list, paste0(wd, "data/", scen, ".rds"))
+  saveRDS(
+    main_list[[scen]]$ss_list,
+    paste0(wd, "data/", scen, ".rds")
+  )
 }
 
 ## END SCRIPT ## ---------------------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-

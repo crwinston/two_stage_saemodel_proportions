@@ -4,8 +4,8 @@ data {
 	int<lower=0> m_s;								// number of stable areas: m_s < m
 	int<lower=0> M; 								// total number of areas
 	int<lower=0, upper=1> anyunstable;				// indicator for whether any areas are unstable
-	int id_s[m_s];									// indexes for the stable areas
-	int<lower=0> id_us[anyunstable ? m-m_s : 0];	// indexes for unstable 
+	array[m_s] int id_s;									// indexes for the stable areas
+	array[anyunstable ? m-m_s : 0] int<lower=0> id_us;	// indexes for unstable
 	
 	int<lower=0> q_a; 								// number of parameters
 	matrix[M, q_a] z_a; 							// covariates 
