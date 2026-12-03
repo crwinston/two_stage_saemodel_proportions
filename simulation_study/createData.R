@@ -9,7 +9,7 @@ source(paste0(wd, "takeSAMPLE.R"))
 nu_reps <- 10
 
 ## ---- Define the simulation parameters ---- ##
-sim_grid <- data.frame(scenario = c("1I","2I", "3I", "4I", "5I", "6I"),
+sim_grid <- data.frame(scenario = c("1I", "2I", "3I", "4I", "5I", "6I"),
                        seed = c(45, 45, 47, 47, 48, 48),
                        inform = rep(1, 6),
                        alpha_survey = c(0.8, 1.5, 0.8, 1.5, 0.8, 1.5), # was 1.5
@@ -23,7 +23,7 @@ sim_grid <- data.frame(scenario = c("1I","2I", "3I", "4I", "5I", "6I"),
 main_list <- list()
 
 ## LOOP - over scenarios #### --------------------------------------------------
-for (scen in c("1I","2I", "3I", "4I", "5I", "6I")){
+for (scen in c("1I", "2I", "3I", "4I", "5I", "6I")){
   message("Starting ", scen)
 
   # select QaS
