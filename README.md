@@ -55,6 +55,22 @@ The first argument is the survey list. The second is the results directory, whic
 
 The run compiles both Stan models and uses four chains, 4,000 iterations per chain, and 2,000 warmup iterations per chain. Allow several minutes per survey, plus compilation. Each completed survey produces a `survey-0001.rds`-style checkpoint. Rerun the same command with the same input and output directory to skip completed surveys and retry an interrupted survey. The runner stops if a survey fails its convergence checks eight times.
 
+#### Run all six scenarios on Windows
+
+To run all six TSLN scenarios on Windows, open PowerShell in the repository
+root and run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File simulation_study/run_all_tsln.ps1
+```
+
+The runner defaults to 10 surveys per scenario and two concurrent survey
+workers, with four Stan chains per survey. It generates missing inputs and
+saves checkpoints, plots, and worker logs under
+`simulation_study/r_src/data/tsln-all-10/`. Repeat the command to resume.
+Use `-Repetitions 30` for a separate 30-survey run, `-Workers 1` for
+sequential fitting, or `-Scenario 3I` to run a single scenario.
+
 #### 4. Make plots and inspect results
 
 ```sh
@@ -72,6 +88,21 @@ fit <- readRDS("simulation_study/r_src/data/tsln-1I/survey-0001.rds")
 fit$metrics
 head(fit$estimates[c("area", "missing", "prop", "s1LN.median", "s2LN.median")])
 ```
+
+#### Compare coverage with the paper
+
+After scenarios `1I`, `3I`, and `5I` finish, run this from the repository root in PowerShell:
+
+```powershell
+& 'C:/Program Files/R/R-4.6.2/bin/Rscript.exe' simulation_study/plot_tsln_coverage.R
+```
+
+The script writes `simulation_study/r_src/data/tsln-all-10/tsln-coverage-comparison.png`.
+The grouped bars compare coverage for balanced, rare, and common outcomes
+with the published TSLN values in [Table 5](https://doi.org/10.1111/insr.12572).
+The panels show sampled and unsampled areas separately, and the dashed line
+marks 95% coverage. For a run in a different directory, pass that directory
+as the first argument to the R script.
 
 #### Windows compiler troubleshooting
 

@@ -4,8 +4,8 @@ library(tidybayes)
 library(loo)
 
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 2L) {
-  stop("Usage: Rscript simulation_study/r_src/run_tsln.R <survey-list.rds> <output-directory>")
+if (!length(args) %in% c(2L, 4L)) {
+  stop("Usage: Rscript simulation_study/r_src/run_tsln.R <survey-list.rds> <output-directory> [worker-index worker-count]")
 }
 
 script_path <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
@@ -30,8 +30,16 @@ options(mc.cores = getOption("mc.cores", n.ch))
 prop_draws <- 0.5
 
 paths <- file.path(out, sprintf("survey-%04d.rds", seq_along(surveys)))
-pending <- !file.exists(paths)
-for (index in which(!pending)) {
+assigned <- rep(TRUE, length(paths))
+if (length(args) == 4L) {
+  worker <- suppressWarnings(as.integer(args[3:4]))
+  if (anyNA(worker) || !all(grepl("^[1-9][0-9]*$", args[3:4])) || worker[1] > worker[2]) {
+    stop("Worker index and count must be positive integers, with index <= count")
+  }
+  assigned <- (seq_along(paths) - 1L) %% worker[2] == worker[1] - 1L
+}
+pending <- assigned & !file.exists(paths)
+for (index in which(assigned & !pending)) {
   saved <- readRDS(paths[index])
   if (!identical(saved$input_hash, input_hash) || !identical(saved$survey, index)) {
     stop("Checkpoint does not match the input: ", paths[index])

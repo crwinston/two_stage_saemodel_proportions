@@ -3,10 +3,23 @@
 library(tidyverse)
 
 wd <- "C:/r_proj/two_stage_saemodel_proportions/simulation_study/r_src/"
+nu_reps <- 10
+scenarios <- paste0(1:6, "I")
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args)) {
+  if (length(args) != 3L || !grepl("^[1-9][0-9]*$", args[2]) ||
+      !args[3] %in% scenarios) {
+    stop("Usage: Rscript createData.R <output-directory> <repetitions> <scenario>")
+  }
+  script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
+  wd <- paste0(dirname(normalizePath(script, winslash = "/")), "/r_src/")
+  nu_reps <- as.integer(args[2])
+  scenarios <- args[3]
+  dir.create(args[1], recursive = TRUE, showWarnings = FALSE)
+}
 source(paste0(wd, "functions.R"))
 source(paste0(wd, "generateCENSUS.R"))
 source(paste0(wd, "takeSAMPLE.R"))
-nu_reps <- 10
 
 ## ---- Define the simulation parameters ---- ##
 sim_grid <- data.frame(scenario = c("1I", "2I", "3I", "4I", "5I", "6I"),
@@ -23,7 +36,7 @@ sim_grid <- data.frame(scenario = c("1I", "2I", "3I", "4I", "5I", "6I"),
 main_list <- list()
 
 ## LOOP - over scenarios #### --------------------------------------------------
-for (scen in c("1I", "2I", "3I", "4I", "5I", "6I")){
+for (scen in scenarios){
   message("Starting ", scen)
 
   # select QaS
@@ -43,10 +56,11 @@ for (scen in c("1I", "2I", "3I", "4I", "5I", "6I")){
   }
   close(pb)
   message(paste0("---- Saving survey's"))
-  saveRDS(
-    main_list[[scen]]$ss_list,
-    paste0(wd, "data/", scen, ".rds")
-  )
+  output_dir <- if (length(args)) args[1] else file.path(wd, "data")
+  output <- file.path(output_dir, paste0(scen, ".rds"))
+  temporary <- tempfile(tmpdir = output_dir, fileext = ".rds")
+  saveRDS(main_list[[scen]]$ss_list, temporary)
+  if (!file.rename(temporary, output)) stop("Could not save ", output)
 }
 
 ## END SCRIPT ## ---------------------------------------------------------------
